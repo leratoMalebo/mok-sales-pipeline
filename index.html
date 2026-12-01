@@ -574,6 +574,7 @@ const STAGES=[
 const AGENTS={
   Neo:{color:'#534ab7',bg:'#ede9f8',lbl:'NL',full:'Neo Lumkwana',target:200000},
   Mavis:{color:'#d44f8a',bg:'#fce8f2',lbl:'MS',full:'Mavis Selomana',target:200000},
+  Gugulethu:{color:'#d44f8a',bg:'#fce8f2',lbl:'GN',full:'Gugulethu Ndlovu',target:200000},
   Cassey:{color:'#0f7e6e',bg:'#d6f5ee',lbl:'CM',full:'Cassey Mokgethi',target:200000},
   Masechaba:{color:'#b45309',bg:'#fef3dc',lbl:'MP',full:'Masechaba Phea',target:200000}
 };
@@ -600,6 +601,7 @@ const ACTIVITY_TARGETS=[
   const val=mt.domestic+mt.intl;
   AGENTS.Neo.target=val;
   AGENTS.Mavis.target=val;
+  AGENTS.Gugulethu.target=val;
   AGENTS.Cassey.target=val;
   AGENTS.Masechaba.target=val;
 })();
@@ -804,7 +806,7 @@ function setupApp(){
     addDealBtn();
     switchView('dashboard',nav.querySelector('.tb-tab'));
   } else {
-    const _rm={neo:'Neo',mavis:'Mavis',cassey:'Cassey',masechaba:'Masechaba', gugulethu:'gugulethu'};
+    const _rm={neo:'Neo',mavis:'Mavis',cassey:'Cassey',masechaba:'Masechaba', gugulethu:'Gugulethu'};
     const name=_rm[currentRole]||'Neo';
     const a=AGENTS[name];
     av.style.background=a.color;av.textContent=a.lbl;
@@ -893,6 +895,7 @@ function renderPipeline(){
     <button class="fc ${currentFilter==='all'?'active':''}" onclick="setFilter('all',this)">All agents</button>
     <button class="fc ${currentFilter==='Neo'?'active':''}" onclick="setFilter('Neo',this)">Neo</button>
     <button class="fc ${currentFilter==='Mavis'?'active':''}" onclick="setFilter('Mavis',this)">Mavis</button>
+    <button class="fc ${currentFilter==='Gugulethu'?'active':''}" onclick="setFilter('Gugulethu',this)">Gugulethu</button>
     <button class="fc ${currentFilter==='Cassey'?'active':''}" onclick="setFilter('Cassey',this)">Cassey</button>
     <button class="fc ${currentFilter==='Masechaba'?'active':''}" onclick="setFilter('Masechaba',this)">Masechaba</button>`;
   renderKanban('kanban-board',currentFilter==='all'?null:currentFilter);
@@ -904,7 +907,7 @@ function setFilter(f,btn){
   renderKanban('kanban-board',f==='all'?null:f);
 }
 function renderMyDeals(){
-  const _rm={neo:'Neo',mavis:'Mavis',cassey:'Cassey',masechaba:'Masechaba'};
+  const _rm={neo:'Neo',mavis:'Mavis',gugulethu:'Gugulethu',cassey:'Cassey',masechaba:'Masechaba'};
   const name=_rm[currentRole]||'Neo';
   renderStats('my-stats-row',name);
   renderKanban('my-kanban-board',name);
@@ -1024,7 +1027,7 @@ function renderAgents(){
   const grid=document.getElementById('agent-cards');
   if(!grid)return;
   grid.innerHTML='';
-  ['Neo','Mavis','Cassey','Masechaba'].forEach(name=>{
+  ['Neo','Mavis','Gugulethu','Cassey','Masechaba'].forEach(name=>{
     const a=AGENTS[name];
     const myD=deals.filter(d=>getAgent(d)===name);
     const open=myD.filter(d=>!d.won);
@@ -1084,7 +1087,7 @@ async function saveLog(){
 function renderReportView(){
   const el=document.getElementById('report-content');
   if(!el||currentRole==='ryan')return;
-  const _rm={neo:'Neo',mavis:'Mavis',cassey:'Cassey',masechaba:'Masechaba'};
+  const _rm={neo:'Neo',mavis:'Mavis',gugulethu:'Gugulethu',cassey:'Cassey',masechaba:'Masechaba'};
   const name=_rm[currentRole]||'Neo';
   const a=AGENTS[name];
   const existing=todaysReport(name);
@@ -1172,7 +1175,7 @@ function renderReportsOverview(){
   const el=document.getElementById('reports-content');
   if(!el||currentRole!=='ryan')return;
   const mt=currentMonthTarget();
-  const names=['Neo','Mavis'];
+  const names=['Neo','Mavis','Gugulethu'];
   const today=todayStr();
   el.innerHTML=`
     <div class="qtr-strip">
@@ -1229,7 +1232,7 @@ function renderDashboard(){
       wr:md.length?Math.round(wn.length/md.length*100):0,
       tgtPct:Math.min(100,Math.round(wv/AGENTS[name].target*100))};
   }
-  const ns=as('Neo'),ms=as('Mavis');
+  const ns=as('Neo'),ms=as('Mavis'),gn=as('Gugulethu');
   const stageCounts=STAGES.map((_,i)=>deals.filter(d=>d.stage===i).length);
   el.innerHTML=`
   <div class="stats-row" style="margin-bottom:14px">
@@ -1242,7 +1245,7 @@ function renderDashboard(){
     <div class="dash-card">
       <div class="dash-card-title">Leaderboard</div>
       <div class="leaderboard">
-        ${[['Neo',ns],['Mavis',ms]].sort((a,b)=>b[1].wonV-a[1].wonV).map(([nm,s],i)=>{
+        ${[['Neo',ns],['Mavis',ms],['Gugulethu',gn]].sort((a,b)=>b[1].wonV-a[1].wonV).map(([nm,s],i)=>{
           const a=AGENTS[nm];const maxV=Math.max(ns.wonV,ms.wonV,1);
           return`<div class="lb-row">
             <div class="lb-rank">#${i+1}</div>
@@ -1271,7 +1274,7 @@ function renderDashboard(){
     </div>
     <div class="dash-card">
       <div class="dash-card-title">Target progress</div>
-      ${['Neo','Mavis','Cassey','Masechaba'].map(nm=>{
+      ${['Neo','Mavis','Gugulethu','Cassey','Masechaba'].map(nm=>{
         const a=AGENTS[nm];const s=nm==='Neo'?ns:ms;
         const bc=s.tgtPct>=70?'#1aaf82':s.tgtPct>=35?'#f5a623':'#e85d3a';
         return`<div style="margin-bottom:14px">
@@ -1289,13 +1292,14 @@ function renderDashboard(){
       <div class="dash-card-title">Head-to-head</div>
       <div style="display:grid;grid-template-columns:1fr 80px 80px;margin-bottom:6px">
         <div></div>
-        ${['Neo','Mavis','Cassey','Masechaba'].map(nm=>{const a=AGENTS[nm];return`<div style="text-align:center"><span style="font-size:10px;font-weight:700;padding:2px 10px;border-radius:20px;background:${a.bg};color:${a.color}">${nm}</span></div>`}).join('')}
+        ${['Neo','Mavis','Gugulethu','Cassey','Masechaba'].map(nm=>{const a=AGENTS[nm];return`<div style="text-align:center"><span style="font-size:10px;font-weight:700;padding:2px 10px;border-radius:20px;background:${a.bg};color:${a.color}">${nm}</span></div>`}).join('')}
       </div>
       ${[['Open deals',ns.open,ms.open],['Won deals',ns.won,ms.won],['Pipeline value',fmt(ns.pipe),fmt(ms.pipe)],['Won value',fmt(ns.wonV),fmt(ms.wonV)],['Win rate',ns.wr+'%',ms.wr+'%'],['Total deals',ns.deals,ms.deals]]
         .map(([lbl,nv,mv])=>`<div style="display:grid;grid-template-columns:1fr 80px 80px;padding:7px 0;border-bottom:1px solid var(--border)">
           <div style="font-size:11px;color:var(--text2)">${lbl}</div>
           <div style="font-size:12px;font-weight:600;color:${AGENTS.Neo.color};text-align:center;font-family:'DM Mono',monospace">${nv}</div>
           <div style="font-size:12px;font-weight:600;color:${AGENTS.Mavis.color};text-align:center;font-family:'DM Mono',monospace">${mv}</div>
+          <div style="font-size:12px;font-weight:600;color:${AGENTS.Gugulethu.color};text-align:center;font-family:'DM Mono',monospace">${mv}</div>
         </div>`).join('')}
     </div>
     <div class="dash-card" style="grid-column:span 3">
@@ -1582,6 +1586,10 @@ function buildStalePanel(listEl){
 </script>
 </body>
 </html>
+
+
+
+
 
 
 
